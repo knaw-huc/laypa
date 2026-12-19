@@ -139,8 +139,11 @@ def setup_cfg(args, cfg: Optional[CfgNode] = None) -> CfgNode:
 
     # Overwrite device based on detected hardware
     if cfg.MODEL.DEVICE:
-        # If CUDA device cannot be found, default to CPU
-        if torch.cuda.device_count() == 0:
+        # Keep a requested accelerator when it is available, otherwise default to CPU
+        requested = str(cfg.MODEL.DEVICE)
+        if requested.startswith("cuda") and torch.cuda.device_count() == 0:
+            cfg.MODEL.DEVICE = "cpu"
+        elif requested == "mps" and not torch.backends.mps.is_available():
             cfg.MODEL.DEVICE = "cpu"
     else:
         # If not specified, use CUDA if possible, otherwise, use CPU
