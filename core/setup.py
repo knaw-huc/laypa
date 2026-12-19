@@ -1,3 +1,4 @@
+import functools
 import logging
 import os
 import subprocess
@@ -52,6 +53,7 @@ def setup_logging(cfg: Optional[CfgNode] = None, save_log: bool = True) -> loggi
     return logger
 
 
+@functools.lru_cache(maxsize=None)
 def get_git_hash() -> str:
     version_path = Path("version_info")
 

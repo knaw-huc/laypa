@@ -555,7 +555,7 @@ class OutputPageXML:
             sem_seg_interpolated = sem_seg_normalized
 
         confidence, _ = torch.max(sem_seg_normalized, dim=-3)
-        sem_seg_classes = torch.argmax(sem_seg_interpolated, dim=-3)
+        sem_seg_classes = torch.argmax(sem_seg_interpolated.movedim(-3, -1).contiguous(), dim=-1)
 
         scaled_confidence = self.scale_to_range(confidence, tensor_min=1 / len(self.xml_regions.regions), tensor_max=1.0)
 
